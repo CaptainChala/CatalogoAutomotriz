@@ -1,5 +1,6 @@
 package com.automotriz.catalogo.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
@@ -18,6 +19,19 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfig {
 
+	// Credenciales por variables de entorno (ver application.properties): no van en el código.
+	@Value("${app.security.user.username}")
+	private String userUsername;
+
+	@Value("${app.security.user.password}")
+	private String userPassword;
+
+	@Value("${app.security.admin.username}")
+	private String adminUsername;
+
+	@Value("${app.security.admin.password}")
+	private String adminPassword;
+
 	@Bean
 	BCryptPasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();
@@ -29,13 +43,13 @@ public class SecurityConfig {
 		PasswordEncoder encoder = passwordEncoder();
 
 		UserDetails user = User.builder().passwordEncoder(encoder::encode)
-				.username("CristianC")
-				.password("***ELIMINADO***")
+				.username(userUsername)
+				.password(userPassword)
 				.roles("USER")
 				.build();
 		UserDetails admin = User.builder().passwordEncoder(encoder::encode)
-				.username("MarcosM")
-				.password("***ELIMINADO***")
+				.username(adminUsername)
+				.password(adminPassword)
 				.roles("ADMIN", "USER")
 				.build();
 		return new InMemoryUserDetailsManager(user, admin);
